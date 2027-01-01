@@ -12,6 +12,10 @@ namespace CGNV4_Monitor
 {
     class Program
     {
+        // Docker passes an unset variable through as an empty string
+        static string Setting(string name, string fallback) =>
+            Environment.GetEnvironmentVariable(name) is { Length: > 0 } value ? value : fallback;
+
         static void Main(string[] args)
         {
             Console.WriteLine("Starting...");
@@ -22,6 +26,10 @@ namespace CGNV4_Monitor
             .CreateLogger();
 
             string baseUrl = "http://192.168.100.1";
+
+            // "admin" is the modem's factory login
+            string username = Setting("CGNV4_USERNAME", "admin");
+            string password = Setting("CGNV4_PASSWORD", "admin");
 
             var cli = new FlurlClient(baseUrl);
             // Keeps accepting numbers where the model has strings, as it did before Flurl 4
@@ -60,7 +68,7 @@ namespace CGNV4_Monitor
 
                     string preSessionKey = cookies.First(c => c.Name == "preSession").Value;
 
-                    var login = cli.Request("goform/login").WithCookies(cookies).PostUrlEncodedAsync(new { usr = "admin", pwd = "admin", preSession = preSessionKey, forcelogoff = 1 }).ReceiveString().GetAwaiter().GetResult();
+                    var login = cli.Request("goform/login").WithCookies(cookies).PostUrlEncodedAsync(new { usr = username, pwd = password, preSession = preSessionKey, forcelogoff = 1 }).ReceiveString().GetAwaiter().GetResult();
 
                     //var user = cli.Request("data/getUser.asp").GetStringAsync().GetAwaiter().GetResult();
 

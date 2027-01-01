@@ -12,8 +12,18 @@ Current we throw it at [InfluxDB](https://www.influxdata.com/). i then use [Graf
 ## what about Docker support
 yea, its there. working on building an image, but you can build it manually by running `docker build .` in the folder...
 
+## how do i set the modem login?
+set `CGNV4_USERNAME` and `CGNV4_PASSWORD`. both default to `admin`, the factory login. with Docker, put them in a file called `.env`:
+
+```
+CGNV4_USERNAME=admin
+CGNV4_PASSWORD=your-password
+```
+
+then run `docker run --env-file .env <image>`. keep that file out of git.
+
 ## how do i build this?
-[VS2017 or 2019](https://visualstudio.microsoft.com/), [.NET 10 SDK](https://dotnet.microsoft.com/), [Docker for Windows, Docker for Mac](https://www.docker.com/), [Visual Studio Code](https://code.visualstudio.com/), [Visual Studio for Mac](https://visualstudio.microsoft.com/vs/mac/), Linux command line.. all possible... i built on Windows with either VS 2019 or VS code. 
+[VS2026 or newer](https://visualstudio.microsoft.com/) (older versions cannot build for .NET 10), [.NET 10 SDK](https://dotnet.microsoft.com/), [Docker for Windows, Docker for Mac](https://www.docker.com/), [Visual Studio Code](https://code.visualstudio.com/), Linux command line.. all possible... i originally built on Windows with either VS 2019 or VS code. 
 
 
 ## Whats next?
