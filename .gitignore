@@ -262,3 +262,6 @@ __pycache__/
 
 #VSCode
 .vscode
+
+# Modem login
+.env
