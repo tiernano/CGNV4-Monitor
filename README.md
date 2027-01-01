@@ -13,7 +13,7 @@ Current we throw it at [InfluxDB](https://www.influxdata.com/). i then use [Graf
 yea, its there. working on building an image, but you can build it manually by running `docker build .` in the folder...
 
 ## how do i build this?
-[VS2017 or 2019](https://visualstudio.microsoft.com/), [.NET Core 2.2 SDK](https://dotnet.microsoft.com/), [Docker for Windows, Docker for Mac](https://www.docker.com/), [Visual Studio Code](https://code.visualstudio.com/), [Visual Studio for Mac](https://visualstudio.microsoft.com/vs/mac/), Linux command line.. all possible... i built on Windows with either VS 2019 or VS code. 
+[VS2017 or 2019](https://visualstudio.microsoft.com/), [.NET 10 SDK](https://dotnet.microsoft.com/), [Docker for Windows, Docker for Mac](https://www.docker.com/), [Visual Studio Code](https://code.visualstudio.com/), [Visual Studio for Mac](https://visualstudio.microsoft.com/vs/mac/), Linux command line.. all possible... i built on Windows with either VS 2019 or VS code. 
 
 
 ## Whats next?

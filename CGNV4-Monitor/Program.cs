@@ -1,8 +1,10 @@
 ﻿using Flurl.Http;
+using Flurl.Http.Newtonsoft;
 using InfluxDB.Collector;
 using Serilog;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text.RegularExpressions;
 using System.Threading;
 
@@ -21,13 +23,12 @@ namespace CGNV4_Monitor
 
             string baseUrl = "http://192.168.100.1";
 
-            var cli = new FlurlClient(baseUrl).EnableCookies().Configure(settings =>
-            {
-                settings.BeforeCall = call => Log.Logger.Debug($"Calling CGNV4 Url {call.Request.RequestUri}");
-                settings.OnError = call => Log.Logger.Error($"Error calling CGNV4: {call.RequestBody} -  {call.Exception}");
-                settings.AfterCall = call =>
-                    Log.Logger.Debug($"called CGNV4 with {call.HttpStatus} in {call.Duration}");
-            });
+            var cli = new FlurlClient(baseUrl);
+            // Keeps accepting numbers where the model has strings, as it did before Flurl 4
+            cli.Settings.JsonSerializer = new NewtonsoftJsonSerializer();
+            cli.BeforeCall(call => Log.Logger.Debug($"Calling CGNV4 Url {call.Request.Url}"));
+            cli.AfterCall(call =>
+                Log.Logger.Debug($"called CGNV4 with {call.Response?.StatusCode} in {call.Duration}"));
 
             //urls i found:
 
@@ -55,11 +56,11 @@ namespace CGNV4_Monitor
             {
                 try
                 {
-                    var indexPage = cli.Request("/").GetStringAsync().GetAwaiter().GetResult();
+                    var indexPage = cli.Request("/").WithCookies(out var cookies).GetStringAsync().GetAwaiter().GetResult();
 
-                    string preSessionKey = cli.Cookies["preSession"].Value;
+                    string preSessionKey = cookies.First(c => c.Name == "preSession").Value;
 
-                    var login = cli.Request("goform/login").PostUrlEncodedAsync(new { usr = "admin", pwd = "admin", preSession = preSessionKey, forcelogoff = 1 }).ReceiveString().GetAwaiter().GetResult();
+                    var login = cli.Request("goform/login").WithCookies(cookies).PostUrlEncodedAsync(new { usr = "admin", pwd = "admin", preSession = preSessionKey, forcelogoff = 1 }).ReceiveString().GetAwaiter().GetResult();
 
                     //var user = cli.Request("data/getUser.asp").GetStringAsync().GetAwaiter().GetResult();
 
@@ -67,9 +68,9 @@ namespace CGNV4_Monitor
 
                     //var cmInfo = cli.Request("data/getCMInit.asp").GetJsonAsync<CMInfo[]>().GetAwaiter().GetResult();
 
-                    var upstreamInfo = cli.Request("data/usinfo.asp").GetJsonAsync<StreamInfo[]>().GetAwaiter().GetResult();
+                    var upstreamInfo = cli.Request("data/usinfo.asp").WithCookies(cookies).GetJsonAsync<StreamInfo[]>().GetAwaiter().GetResult();
 
-                    var downstreamInfo = cli.Request("data/dsinfo.asp").GetJsonAsync<StreamInfo[]>().GetAwaiter().GetResult();
+                    var downstreamInfo = cli.Request("data/dsinfo.asp").WithCookies(cookies).GetJsonAsync<StreamInfo[]>().GetAwaiter().GetResult();
 
                     //var cmDocsisWan = cli.Request("data/getCmDocsisWan.asp").GetJsonAsync<DocsisWanInfo[]>().GetAwaiter().GetResult();
 
